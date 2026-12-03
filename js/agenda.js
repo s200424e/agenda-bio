@@ -711,12 +711,6 @@
     }).catch(function () {});
   }
 
-  /* ---------- demonstração: troca de modelo ---------- */
-  if (DEMO) {
-    var d = $('#demo'); d.hidden = false;
-    $$('a', d).forEach(function (a) { if (a.dataset.p === window.AGENDA_CHAVE) a.classList.add('on'); });
-  }
-
   desenharSel(); desenharMeu();
 
   /* link direto para um serviço (bom para stories): ?s=m2 ou ?s=c1,x1 já abre a agenda */

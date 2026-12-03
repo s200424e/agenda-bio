@@ -1,8 +1,9 @@
 /* =========================================================================
    AGENDA NA BIO · dados da profissional
    Tudo o que muda de uma cliente para outra fica AQUI. A página (agenda.js)
-   só lê este arquivo. Para uma profissional de verdade: deixe só um perfil
-   em PERFIS, troque os textos, as fotos e o WhatsApp, e ponha demo: false.
+   só lê este arquivo. Para outra profissional: troque os textos, as fotos e
+   o WhatsApp do perfil (os modelos fictícios de manicure e cílios estão no
+   histórico do git, no primeiro commit). Com os horários reais, demo: false.
 
    Horários: cada dia da semana (0 = domingo … 6 = sábado) tem uma lista de
    faixas ['09:00','12:00']. Dia sem faixa = folga. O almoço é o buraco entre
@@ -12,186 +13,6 @@
    sem inicio = dia inteiro fechado). Ponha o link em `planilha`.
    ========================================================================= */
 window.AGENDA_PERFIS = {
-
-  /* ------------------------------------------------------------ MANICURE */
-  unhas: {
-    demo: true,
-    ficticio: true,
-    id: 'camila-nails',
-    nome: 'Camila Rocha',
-    primeiroNome: 'Camila',
-    profissao: 'Nail designer',
-    lugar: 'Taguatinga Norte · DF',
-    bio: 'Unha bem-feita que dura e não descasca. Atendo com hora marcada no meu espaço ou na sua casa.',
-    retrato: 'img/camila-retrato.webp',
-    avatar: 'img/camila-avatar.webp',
-    whatsapp: '5561900000000',          // só números, com 55 + DDD
-    instagram: 'camila.nails.exemplo',
-    nota: 4.9, avaliacoes: 214, desde: 2019,
-    selos: ['Material esterilizado na autoclave', 'Lixa e palito descartáveis', 'Atendo em casa'],
-
-    tema: { cor: '#8a2c3f', corEscura: '#5f1a29', fundo: '#f7f1ec', papel: '#fffaf4', tinta: '#2a1c1e' },
-    emoji: '💅',
-
-    horarios: {
-      0: [],
-      1: [['09:00', '12:00'], ['13:00', '19:00']],
-      2: [['09:00', '12:00'], ['13:00', '19:00']],
-      3: [['09:00', '12:00'], ['13:00', '19:00']],
-      4: [['09:00', '12:00'], ['13:00', '20:00']],
-      5: [['09:00', '12:00'], ['13:00', '20:00']],
-      6: [['08:00', '14:00']]
-    },
-    passo: 30,               // de quanto em quanto tempo começa um horário (min)
-    antecedencia: 120,       // não deixa marcar para daqui a menos de X min
-    diasAFrente: 21,
-    folgas: ['2026-12-25', '2027-01-01'],
-    ocupados: [],            // { data: '2026-12-03', ini: '14:00', fim: '15:30' }
-    planilha: '',
-
-    domicilio: { ativo: true, taxa: 15, regioes: 'Taguatinga, Águas Claras e Ceilândia' },
-    sinal: { ativo: false, percentual: 0, chave: '', nome: '', cidade: 'BRASILIA' },
-    endereco: { publico: false, regiao: 'Taguatinga Norte, Brasília - DF', texto: 'Espaço em casa, na Taguatinga Norte. O endereço certinho vai na confirmação.' },
-    pagamento: 'Pix, cartão ou dinheiro, no fim do atendimento.',
-
-    categorias: [
-      { id: 'maos', nome: 'Mãos' },
-      { id: 'pes', nome: 'Pés' },
-      { id: 'combos', nome: 'Combos' },
-      { id: 'alongamento', nome: 'Alongamento' },
-      { id: 'extras', nome: 'Extras' }
-    ],
-    servicos: [
-      { id: 'm1', cat: 'maos', nome: 'Manicure tradicional', desc: 'Cutilagem, lixa e esmaltação na cor que você quiser.', dur: 45, preco: 30 },
-      { id: 'm2', cat: 'maos', nome: 'Esmaltação em gel', desc: 'Brilho de unha feita por até 3 semanas, sem lascar.', dur: 60, preco: 60, destaque: 'Mais pedido', retorno: 21 },
-      { id: 'm3', cat: 'maos', nome: 'Blindagem', desc: 'Camada de gel por cima da sua unha. Para quem quer deixar crescer.', dur: 75, preco: 75, retorno: 21 },
-      { id: 'p1', cat: 'pes', nome: 'Pedicure tradicional', desc: 'Cutilagem, lixa, hidratação rápida e esmaltação.', dur: 50, preco: 35 },
-      { id: 'p2', cat: 'pes', nome: 'Spa dos pés', desc: 'Escalda-pés, esfoliação, lixa nos calcanhares e hidratação.', dur: 70, preco: 60 },
-      { id: 'c1', cat: 'combos', nome: 'Pé + mão tradicional', desc: 'Os dois juntos, com desconto.', dur: 90, preco: 60, de: 65, destaque: 'Economize R$ 5' },
-      { id: 'c2', cat: 'combos', nome: 'Gel nas mãos + pedicure', desc: 'Mão em gel que dura e pé feito no mesmo horário.', dur: 110, preco: 85, de: 95, retorno: 21 },
-      { id: 'a1', cat: 'alongamento', nome: 'Alongamento em fibra de vidro', desc: 'Unha longa, fina e natural. Formato à sua escolha.', dur: 150, preco: 150, retorno: 21 },
-      { id: 'a2', cat: 'alongamento', nome: 'Manutenção do alongamento', desc: 'De 15 a 21 dias depois da aplicação.', dur: 90, preco: 90, retorno: 21 },
-      { id: 'x1', cat: 'extras', nome: 'Nail art', desc: 'Desenho, francesinha ou pedraria em até 4 unhas.', dur: 20, preco: 15, extra: true },
-      { id: 'x2', cat: 'extras', nome: 'Remoção de gel', desc: 'Tira o gel antigo sem machucar a unha.', dur: 20, preco: 15, extra: true }
-    ],
-
-    trabalhos: [
-      { img: 'img/unha-floral.webp', alt: 'Unhas nude com flores delicadas', tag: 'Decorada', servico: 'm2' },
-      { img: 'img/unha-lilas.webp', alt: 'Unhas lilás em gel, formato amendoado', tag: 'Gel', servico: 'm2' },
-      { img: 'img/unha-vermelha-branca.webp', alt: 'Unhas vermelhas com detalhe branco', tag: 'Decorada', servico: 'm2' },
-      { img: 'img/unha-glitter-rosa.webp', alt: 'Unhas rosa com glitter', tag: 'Gel', servico: 'm2' },
-      { img: 'img/unha-pastel.webp', alt: 'Unhas em tons pastel, uma de cada cor', tag: 'Tradicional', servico: 'm1' },
-      { img: 'img/unha-rosa-anel.webp', alt: 'Unhas rosa com nail art', tag: 'Decorada', servico: 'm2' },
-      { img: 'img/unha-nude.webp', alt: 'Unhas curtas nude', tag: 'Blindagem', servico: 'm3' },
-      { img: 'img/unha-glitter-vermelho.webp', alt: 'Alongamento vermelho com glitter', tag: 'Alongamento', servico: 'a1' },
-      { img: 'img/unha-minimal.webp', alt: 'Unhas com desenho minimalista', tag: 'Decorada', servico: 'm2' }
-    ],
-
-    antes: [
-      ['🕘', 'Chegue no horário', 'Tolerância de 15 minutos. Depois disso, eu remarco.'],
-      ['💬', 'Leve a referência', 'Tem foto da unha que você quer? Manda junto no WhatsApp.'],
-      ['🔁', 'Precisou desmarcar?', 'Avise com 24 horas de antecedência, direto por esta página.'],
-      ['💳', 'Pagamento', 'Pix, cartão ou dinheiro, no fim do atendimento.']
-    ],
-    depoimentos: [
-      ['Faço gel com a Camila há 1 ano e nunca descascou antes de 3 semanas. E agora marco pelo link, sem ficar esperando resposta.', 'Larissa', 'Esmaltação em gel'],
-      ['Ela vem aqui em casa no sábado de manhã. Mão e pé enquanto as crianças brincam. Salvou minha vida.', 'Patrícia', 'Pé + mão em casa'],
-      ['Cheguei com a unha toda roída e ela fez blindagem. Hoje minha unha cresceu de verdade.', 'Renata', 'Blindagem']
-    ],
-    duvidas: [
-      ['Como sei que o horário está confirmado?', 'Seu pedido chega no meu WhatsApp e eu confirmo por lá, geralmente em poucos minutos. Os horários que aparecem aqui já são os livres.'],
-      ['Atende em casa?', 'Sim, em Taguatinga, Águas Claras e Ceilândia. A taxa de deslocamento é R$ 15 e já aparece no total.'],
-      ['Quanto tempo dura o gel?', 'De 3 a 4 semanas, dependendo do seu dia a dia. Para tirar, é só marcar a remoção (ou a remoção + nova aplicação).'],
-      ['E se eu precisar desmarcar?', 'Depois de marcar, seu horário fica salvo nesta página. É só abrir o link de novo e tocar em “Desmarcar” ou “Remarcar”. A mensagem sai pronta.']
-    ]
-  },
-
-  /* --------------------------------------------------------- CÍLIOS */
-  cilios: {
-    demo: true,
-    ficticio: true,
-    id: 'bia-lash',
-    nome: 'Bia Lacerda',
-    primeiroNome: 'Bia',
-    profissao: 'Lash designer',
-    lugar: 'Águas Claras · DF',
-    bio: 'Extensão de cílios leve, que não pesa e não estraga o fio natural. Um olhar feito para o seu rosto.',
-    retrato: 'img/bia-retrato.webp',
-    avatar: 'img/bia-avatar.webp',
-    whatsapp: '5561900000001',
-    instagram: 'bia.lash.exemplo',
-    nota: 5.0, avaliacoes: 138, desde: 2021,
-    selos: ['Cola hipoalergênica', 'Pinças esterilizadas', 'Maca confortável, ambiente climatizado'],
-
-    tema: { cor: '#5b4334', corEscura: '#3b2a20', fundo: '#f4efe9', papel: '#fffbf6', tinta: '#221a15' },
-    emoji: '✨',
-
-    horarios: {
-      0: [],
-      1: [],
-      2: [['09:00', '18:00']],
-      3: [['09:00', '18:00']],
-      4: [['09:00', '18:00']],
-      5: [['09:00', '19:00']],
-      6: [['09:00', '15:00']]
-    },
-    passo: 30,
-    antecedencia: 180,
-    diasAFrente: 28,
-    folgas: ['2026-12-25', '2027-01-01'],
-    ocupados: [],
-    planilha: '',
-
-    domicilio: { ativo: false },
-    sinal: { ativo: true, percentual: 30, chave: '', nome: 'BIA LACERDA', cidade: 'BRASILIA' },
-    endereco: { publico: true, regiao: 'Águas Claras, Brasília - DF', texto: 'Sala comercial em Águas Claras, a 2 minutos do metrô Arniqueiras. O número da sala vai na confirmação.' },
-    pagamento: 'Sinal de 30% no Pix para garantir o horário. O resto no dia, no Pix ou cartão.',
-
-    categorias: [
-      { id: 'extensao', nome: 'Extensão' },
-      { id: 'manutencao', nome: 'Manutenção' },
-      { id: 'olhar', nome: 'Lifting e sobrancelha' },
-      { id: 'extras', nome: 'Outros' }
-    ],
-    servicos: [
-      { id: 'e1', cat: 'extensao', nome: 'Fio a fio', desc: 'Um fio sintético em cada fio natural. Efeito rímel, bem natural.', dur: 120, preco: 140, retorno: 18 },
-      { id: 'e2', cat: 'extensao', nome: 'Volume brasileiro', desc: 'Fios em Y, mais cheio sem ficar pesado. O preferido das clientes.', dur: 120, preco: 160, destaque: 'Mais pedido', retorno: 18 },
-      { id: 'e3', cat: 'extensao', nome: 'Volume russo', desc: 'Leques feitos à mão. Olhar marcado, de festa.', dur: 150, preco: 190, retorno: 18 },
-      { id: 'mn1', cat: 'manutencao', nome: 'Manutenção', desc: 'Até 20 dias depois da aplicação. Depois disso, vira aplicação nova.', dur: 75, preco: 90, retorno: 18 },
-      { id: 'l1', cat: 'olhar', nome: 'Lash lifting + tintura', desc: 'Curva e cor nos seus fios naturais. Dura de 6 a 8 semanas.', dur: 60, preco: 120, retorno: 45 },
-      { id: 's1', cat: 'olhar', nome: 'Design de sobrancelha com henna', desc: 'Desenho no formato do seu rosto e henna para preencher.', dur: 45, preco: 45, retorno: 20 },
-      { id: 'r1', cat: 'extras', nome: 'Remoção de extensão', desc: 'Sem puxar e sem perder fio natural.', dur: 30, preco: 30, extra: true }
-    ],
-
-    trabalhos: [
-      { img: 'img/cilios-volume.webp', alt: 'Extensão de cílios em volume', tag: 'Volume brasileiro', servico: 'e2' },
-      { img: 'img/cilios-close.webp', alt: 'Close de cílios com extensão fio a fio', tag: 'Fio a fio', servico: 'e1' },
-      { img: 'img/cilios-escova.webp', alt: 'Escovinha penteando os cílios', tag: 'Manutenção', servico: 'mn1' },
-      { img: 'img/cilios-procedimento.webp', alt: 'Aplicação de cílios em andamento', tag: 'Volume russo', servico: 'e3' },
-      { img: 'img/cilios-cliente.webp', alt: 'Cliente deitada durante a aplicação', tag: 'Fio a fio', servico: 'e1' },
-      { img: 'img/cilios-lifting.webp', alt: 'Lash lifting em andamento', tag: 'Lash lifting', servico: 'l1' },
-      { img: 'img/cilios-aplicacao.webp', alt: 'Pinça aplicando um fio', tag: 'Volume brasileiro', servico: 'e2' },
-      { img: 'img/cilios-pinca.webp', alt: 'Lash designer trabalhando com pinça', tag: 'Volume brasileiro', servico: 'e2' }
-    ],
-
-    antes: [
-      ['👁️', 'Venha sem maquiagem', 'Nada de rímel ou delineador. Se vier, eu limpo antes, mas leva mais tempo.'],
-      ['💧', 'Nas primeiras 24 horas', 'Não molhe os cílios, nada de sauna nem piscina.'],
-      ['🔁', 'Manutenção a cada 15 a 20 dias', 'Quando marcar, a página já oferece o lembrete da próxima.'],
-      ['📲', 'Sinal de 30%', 'Garante o seu horário. Se desmarcar com 24 horas de antecedência, ele vale para a nova data.']
-    ],
-    depoimentos: [
-      ['Já fiz com outras e sempre ficava pesado. Com a Bia o volume brasileiro parece meu.', 'Juliana', 'Volume brasileiro'],
-      ['A página já me lembrou da manutenção no dia 18. Nunca mais deixei passar dos 20 dias.', 'Amanda', 'Manutenção'],
-      ['Durmo na maca toda vez, de tão tranquilo. E o lifting durou quase dois meses.', 'Carol', 'Lash lifting']
-    ],
-    duvidas: [
-      ['Por que tem sinal?', 'Cada aplicação leva 2 horas da minha agenda. O sinal garante o seu horário e é descontado do valor no dia.'],
-      ['Estraga o cílio natural?', 'Não, quando a aplicação é bem-feita e a manutenção fica em dia. Eu escolho a espessura certa para o seu fio.'],
-      ['Posso fazer grávida?', 'Pode, com a cola hipoalergênica. Me avise no campo de observação.'],
-      ['E se eu precisar desmarcar?', 'Abra este link de novo: seu horário fica salvo aqui. Toque em “Desmarcar” ou “Remarcar” e a mensagem sai pronta.']
-    ]
-  },
 
   /* ------------------------------------------- RUTHI SOUSA (perfil real)
      Do Instagram @ruthi.nails e da tabela de valores, do protocolo e da
@@ -314,7 +135,7 @@ window.AGENDA_PERFIS = {
       ['', 'Venha sem esmalte', 'Nada de esmalte tradicional nem base nas unhas.'],
       ['', 'Venha sozinha, se der', 'Evite trazer acompanhantes para ficar no local, principalmente crianças e homens.'],
       ['', 'Cutilagem inclusa', 'Feita na tesoura (cutilagem russa). Se for tirar a cutícula antes, faça pelo menos 3 dias antes.'],
-      ['', 'Respeite o prazo da manutenção', 'Unha sem manutenção pode danificar a unha natural. A página te lembra na hora certa.']
+      ['', 'Respeite o prazo da manutenção', 'Ela não se responsabiliza por danos nas unhas naturais causados por falta de manutenção. A página te lembra na hora certa.']
     ],
     /* Política de agendamento (dela) */
     politica: [
@@ -335,7 +156,7 @@ window.AGENDA_PERFIS = {
   }
 };
 
-/* Qual perfil abrir: ?p=cilios na URL, senão o primeiro. */
+/* Qual perfil abrir: ?p=chave na URL, senão o primeiro. */
 (function () {
   var chaves = Object.keys(window.AGENDA_PERFIS);
   var p = new URLSearchParams(location.search).get('p');
