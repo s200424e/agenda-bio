@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agende seu horário</title>
+<meta name="description" content="Escolha o serviço, o dia e o horário. O pedido chega pronto no WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f1ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Pinyon+Script&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+<script src="js/dados.js"></script>
+</head>
+<body>
+
+<a class="pular" href="#servicos">Pular para os serviços</a>
+
+<!-- Só aparece no modo demonstração -->
+<div class="demo" id="demo" hidden>
+  <span>Modelo</span>
+  <a href="?p=unhas" data-p="unhas">Manicure</a>
+  <a href="?p=cilios" data-p="cilios">Cílios</a>
+  <a href="?p=ruthi" data-p="ruthi">Ruthi</a>
+</div>
+
+<div class="layout">
+
+  <!-- Retrato: a marca é a própria profissional -->
+  <header class="capa" id="capa">
+    <figure class="capa-foto">
+      <img id="retrato" alt="" width="900" height="1125" fetchpriority="high">
+    </figure>
+    <div class="capa-texto">
+      <p class="capa-prof" id="profissao"></p>
+      <h1 id="nome"></h1>
+      <p class="capa-lugar" id="lugar"></p>
+    </div>
+  </header>
+
+  <main class="conteudo">
+
+    <section class="intro" aria-label="Sobre">
+      <p class="status" id="status"><i></i><span>Vendo a agenda…</span></p>
+      <p class="bio" id="bio"></p>
+      <ul class="fatos" id="fatos"></ul>
+      <div class="acoes">
+        <a class="btn btn-cheio" href="#servicos" id="ctaAgendar">Agendar horário</a>
+        <a class="btn btn-icone" id="ctaWhats" aria-label="Conversar no WhatsApp" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg>
+        </a>
+        <a class="btn btn-icone" id="ctaInsta" aria-label="Instagram" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21.9 8.2a5.4 5.4 0 0 0-1.5-3.9 5.5 5.5 0 0 0-3.8-1.5C15 2.7 9 2.7 7.4 2.8a5.5 5.5 0 0 0-3.9 1.5A5.5 5.5 0 0 0 2 8.2C2 9.8 2 14.2 2 15.8a5.4 5.4 0 0 0 1.5 3.9 5.5 5.5 0 0 0 3.9 1.5c1.6.1 7.6.1 9.2 0a5.4 5.4 0 0 0 3.9-1.5 5.5 5.5 0 0 0 1.5-3.9c0-1.6.1-6 0-7.6Zm-2.1 9.3a3.1 3.1 0 0 1-1.8 1.8c-1.2.5-4.1.4-5.5.4s-4.3.1-5.5-.4a3.1 3.1 0 0 1-1.8-1.8c-.5-1.2-.4-4.1-.4-5.5s-.1-4.3.4-5.5A3.1 3.1 0 0 1 6.5 4.7c1.2-.5 4.1-.4 5.5-.4s4.3-.1 5.5.4a3.1 3.1 0 0 1 1.8 1.8c.5 1.2.4 4.1.4 5.5s.1 4.3-.4 5.5Z"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Horário já marcado (fica salvo no aparelho da cliente) -->
+    <section class="meu" id="meu" hidden aria-label="Seu horário"></section>
+
+    <section class="bloco" id="servicos" aria-labelledby="tServicos">
+      <div class="bloco-topo">
+        <h2 id="tServicos">Escolha o serviço</h2>
+        <p class="bloco-sub">Pode escolher mais de um. O tempo e o valor somam sozinhos.</p>
+      </div>
+      <nav class="abas" id="abas" aria-label="Categorias"></nav>
+      <div class="lista" id="lista"></div>
+    </section>
+
+    <section class="bloco" id="trabalhos" aria-labelledby="tTrabalhos">
+      <div class="bloco-topo">
+        <h2 id="tTrabalhos">Trabalhos recentes</h2>
+        <p class="bloco-sub">Gostou de algum? Toque e marque igual.</p>
+      </div>
+      <div class="videos" id="videos"></div>
+      <div class="galeria" id="galeria"></div>
+    </section>
+
+    <section class="bloco" id="antesdepois" aria-labelledby="tAD" hidden>
+      <div class="bloco-topo">
+        <h2 id="tAD">Antes e depois</h2>
+        <p class="bloco-sub">Arraste a linha para comparar.</p>
+      </div>
+      <div class="ad" id="ad"></div>
+    </section>
+
+    <section class="bloco" id="antes" aria-labelledby="tAntes">
+      <div class="bloco-topo"><h2 id="tAntes">Antes de vir</h2></div>
+      <ul class="dicas" id="dicas"></ul>
+    </section>
+
+    <section class="bloco" id="politica" aria-labelledby="tPol" hidden>
+      <div class="bloco-topo"><h2 id="tPol">Política de agendamento</h2></div>
+      <ul class="politica" id="politicaLista"></ul>
+    </section>
+
+    <section class="bloco" id="falam" aria-labelledby="tFalam">
+      <div class="bloco-topo"><h2 id="tFalam">Quem já veio</h2></div>
+      <div class="depo" id="depo"></div>
+    </section>
+
+    <section class="bloco" id="onde" aria-labelledby="tOnde">
+      <div class="bloco-topo"><h2 id="tOnde">Onde e quando</h2></div>
+      <div class="onde" id="ondeBox"></div>
+    </section>
+
+    <section class="bloco" id="duvidas" aria-labelledby="tDuvidas">
+      <div class="bloco-topo"><h2 id="tDuvidas">Dúvidas</h2></div>
+      <div class="faq" id="faq"></div>
+    </section>
+
+    <footer class="rodape" id="rodape"></footer>
+  </main>
+</div>
+
+<!-- Barra que aparece quando a cliente escolhe um serviço -->
+<div class="barra" id="barra" aria-live="polite">
+  <div class="barra-info">
+    <strong id="barraNome"></strong>
+    <span id="barraMeta"></span>
+  </div>
+  <button class="btn btn-cheio" id="barraBtn" type="button">Escolher horário</button>
+</div>
+
+<!-- Agendamento em passos -->
+<div class="folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="folhaTitulo" hidden>
+  <div class="folha-fundo" data-fechar></div>
+  <div class="folha-caixa">
+    <div class="folha-topo">
+      <button class="voltar" id="voltar" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="passos" id="passos" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="fechar" type="button" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <h2 class="folha-titulo" id="folhaTitulo"></h2>
+    <div class="folha-corpo" id="folhaCorpo"></div>
+    <div class="folha-pe" id="folhaPe"></div>
+  </div>
+</div>
+
+<!-- Foto ampliada -->
+<div class="luz" id="luz" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+  <button class="fechar" type="button" data-fecharluz aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="luz-seta esq" id="luzAnt" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <figure>
+    <img id="luzImg" alt="">
+    <figcaption><span id="luzTag"></span><button class="btn btn-cheio" id="luzQuero" type="button">Quero esse</button></figcaption>
+  </figure>
+  <button class="luz-seta dir" id="luzProx" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<!-- Demonstração: mostra a mensagem que iria para o WhatsApp -->
+<div class="previa" id="previa" role="dialog" aria-modal="true" aria-labelledby="previaTitulo" hidden>
+  <div class="previa-caixa">
+    <p class="previa-rotulo" id="previaTitulo">Mensagem que chega no WhatsApp</p>
+    <div class="zap">
+      <div class="zap-topo"><img id="previaAvatar" alt=""><span id="previaNome"></span></div>
+      <div class="zap-fundo"><p class="zap-balao" id="previaTexto"></p></div>
+    </div>
+    <p class="previa-nota">Isto é uma demonstração. Na página de uma profissional de verdade, este botão abre o WhatsApp dela com a mensagem já escrita.</p>
+    <div class="previa-acoes">
+      <button class="btn btn-linha" type="button" id="previaCopiar">Copiar</button>
+      <button class="btn btn-cheio" type="button" id="previaOk">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script src="js/agenda.js" defer></script>
+</body>
+</html>
