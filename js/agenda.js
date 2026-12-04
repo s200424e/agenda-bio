@@ -101,8 +101,24 @@
   function escolhidos() { return S.sel.map(function (id) { return SV[id]; }); }
   function qtd(id, q) { return (q || S.qtd)[id] || 1; }                       // serviços por unidade (ex.: reposição de unha)
   function duracao() { return escolhidos().reduce(function (t, s) { return t + s.dur * qtd(s.id); }, 0); }
-  function subtotal() { return escolhidos().reduce(function (t, s) { return t + (s.preco || 0) * qtd(s.id); }, 0); }
-  function temConsulta(lista) { return (lista || escolhidos()).some(function (s) { return s && s.consultar; }); } // preço a combinar
+  function subtotal(b) {
+    var lista = b ? b.servicos.map(function (id) { return SV[id]; }).filter(Boolean) : escolhidos();
+    return lista.reduce(function (t, s) { return t + (s.preco || 0) * qtd(s.id, b && b.qtd); }, 0) + somaOp(b);
+  }
+  /* escolhas com preço (ex.: decoração, tempo desde a última manutenção) */
+  function itemOp(o, nome) { return nome ? o.itens.filter(function (it) { return it.nome === nome; })[0] : null; }
+  function somaOp(b) {
+    var op = (b && b.op) || S.op;
+    return opcoesAtivasDe(b).reduce(function (t, o) { var it = itemOp(o, op[o.id]); return t + (it && it.preco || 0); }, 0);
+  }
+  function faltaOp() { return opcoesAtivas().filter(function (o) { return o.obrigatoria && !S.op[o.id]; }); }
+  function minOp(o) { var v = o.itens.filter(function (it) { return !it.consultar; }).map(function (it) { return it.preco || 0; }); return v.length ? Math.min.apply(null, v) : 0; }
+  function variaOp(o) { return o.itens.some(function (it) { return it.consultar || (it.preco || 0) !== minOp(o); }); }
+  function temConsulta(b) {
+    var lista = b ? b.servicos.map(function (id) { return SV[id]; }) : escolhidos(), op = (b && b.op) || S.op;
+    return lista.some(function (s) { return s && s.consultar; }) ||
+      opcoesAtivasDe(b).some(function (o) { var it = itemOp(o, op[o.id]); return it && it.consultar; });
+  }
   function taxa() { return S.local === 'casa' && A.domicilio && A.domicilio.ativo ? A.domicilio.taxa || 0 : 0; }
   function total() { return subtotal() + taxa(); }
   // sinal: valor fixo ou percentual; com `para`, só quando um daqueles serviços está na lista
@@ -114,7 +130,12 @@
   function nomesServ(lista, q) {
     return (lista || escolhidos()).map(function (s) { var n = qtd(s.id, q); return s.nome + (s.unidade ? ' (' + n + ' ' + s.unidade + (n > 1 ? 's' : '') + ')' : ''); }).join(' + ');
   }
-  function precoTxt(s) { return s.consultar ? 'a combinar' : reais(s.preco) + (s.unidade ? ' por ' + s.unidade : ''); }
+  function precoTxt(s) {
+    if (s.consultar) return 'a combinar';
+    var obr = (A.opcoes || []).filter(function (o) { return o.obrigatoria && o.para && o.para.indexOf(s.id) >= 0; });
+    var base = s.preco + obr.reduce(function (t, o) { return t + minOp(o); }, 0);
+    return (obr.some(variaOp) ? 'a partir de ' : '') + reais(base) + (s.unidade ? ' por ' + s.unidade : '');
+  }
 
   function salvo() { try { return JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } }
   function futuro(b) { var ag = agora(); return b && (b.dia > ag.data || (b.dia === ag.data && b.hora + b.dur > ag.min)); }
@@ -189,7 +210,11 @@
 
   function alternar(id, forcar) {
     var i = S.sel.indexOf(id);
-    if (i >= 0 && !forcar) S.sel.splice(i, 1); else if (i < 0) S.sel.push(id);
+    if (i >= 0 && !forcar) S.sel.splice(i, 1);
+    else if (i < 0) {
+      if (SV[id].principal) S.sel = S.sel.filter(function (x) { return !SV[x].principal; });   // um serviço principal por vez
+      S.sel.push(id);
+    }
     S.sel.sort(function (x, y) { return A.servicos.indexOf(SV[x]) - A.servicos.indexOf(SV[y]); });   // principal primeiro, adicionais depois
     if (!S.sel.length) S.ref = null;
     S.hora = null;
@@ -232,7 +257,8 @@
     if (!n) return;
     $('#barraNome').textContent = n === 1 ? nomesServ() : n + ' serviços';
     var soExtra = !duracao();   // só adicionais sem tempo próprio (decoração): precisa de um serviço principal
-    $('#barraMeta').textContent = soExtra ? 'Escolha também o serviço principal' : durTxt(duracao()) + ' · ' + (subtotal() ? reais(subtotal()) + (temConsulta() ? ' + a combinar' : '') : 'a combinar');
+    var falta = faltaOp(), base = subtotal() + falta.reduce(function (t, o) { return t + minOp(o); }, 0);
+    $('#barraMeta').textContent = soExtra ? 'Escolha também o serviço principal' : durTxt(duracao()) + ' · ' + (base ? (falta.some(variaOp) ? 'a partir de ' : '') + reais(base) + (temConsulta() ? ' + a combinar' : '') : 'a combinar');
     $('#barraBtn').disabled = soExtra;
   }
   $('#barraBtn').addEventListener('click', function () { if (duracao()) abrirFolha(1); });
@@ -270,7 +296,7 @@
   luz.addEventListener('touchend', function (e) { if (toqueX == null) return; var dx = e.changedTouches[0].clientX - toqueX; if (Math.abs(dx) > 50) abrirLuz(luzI + (dx < 0 ? 1 : -1)); toqueX = null; });
   $('#luzQuero').addEventListener('click', function () {
     var t = TR[luzI]; alternar(t.servico, true); S.ref = luzI; if (t.formato) S.op.formato = t.formato; fecharLuz();
-    avisar(SV[t.servico].nome + (t.formato ? ' ' + t.formato.toLowerCase() : '') + ' escolhido, com a foto ' + (luzI + 1) + ' de referência.');
+    avisar('Escolhido: ' + SV[t.servico].nome.toLowerCase() + (t.formato ? ', ' + t.formato.toLowerCase() : '') + ', com a foto ' + (luzI + 1) + ' de referência.');
   });
 
   /* vídeos (Reels): a capa aqui, o vídeo abre no Instagram */
@@ -350,7 +376,7 @@
     var b = salvo(), acao = bt.dataset.meu;
     if (acao === 'agenda') { abrirFolha(4, b); return; }
     if (acao === 'repetir' || acao === 'remarcar') {
-      S.sel = b.servicos.filter(function (id) { return SV[id]; }); S.qtd = JSON.parse(JSON.stringify(b.qtd || {})); S.local = b.local || 'espaco'; S.primeira = false; S.nome = S.nome || b.nome || ''; S.bairro = S.bairro || b.bairro || '';
+      S.sel = b.servicos.filter(function (id) { return SV[id]; }); S.qtd = JSON.parse(JSON.stringify(b.qtd || {})); S.op = JSON.parse(JSON.stringify(b.op || {})); S.local = b.local || 'espaco'; S.primeira = false; S.nome = S.nome || b.nome || ''; S.bairro = S.bairro || b.bairro || '';
       S.remarcar = acao === 'remarcar' ? b : null; S.hora = null; S.dia = null;
       desenharSel(); abrirFolha(1); return;
     }
@@ -463,8 +489,12 @@
     var dom = A.domicilio && A.domicilio.ativo;
     var refHtml = S.ref != null && TR[S.ref] ? '<div class="ref"><img src="' + TR[S.ref].img + '" alt=""><p>Foto ' + (S.ref + 1) + ' de referência<br><small>' + esc(TR[S.ref].tag) + '</small></p><button type="button" class="link" id="tiraRef">tirar</button></div>' : '';
     var ops = opcoesAtivas().map(function (o) {
-      return '<div class="campo"><span>' + esc(o.titulo) + ' <small>(opcional)</small></span><div class="formas" data-op="' + o.id + '">' + o.itens.map(function (it) {
-        return '<button type="button" data-v="' + esc(it.nome) + '"' + (S.op[o.id] === it.nome ? ' class="on"' : '') + ' aria-pressed="' + (S.op[o.id] === it.nome) + '">' + forma(it.forma) + '<small>' + esc(it.nome) + '</small></button>';
+      var desenho = o.itens.some(function (it) { return it.forma; });
+      return '<div class="campo"><span>' + esc(o.titulo) + (o.obrigatoria ? '' : ' <small>(opcional)</small>') + '</span><div class="' + (desenho ? 'formas' : 'opc') + '" data-op="' + o.id + '">' + o.itens.map(function (it) {
+        var on = S.op[o.id] === it.nome;
+        var extra = it.consultar ? 'a combinar' : it.preco ? '+ ' + reais(it.preco) : '';
+        return '<button type="button" data-v="' + esc(it.nome) + '"' + (on ? ' class="on"' : '') + ' aria-pressed="' + on + '">' +
+          (desenho ? forma(it.forma) + '<small>' + esc(it.nome) + '</small>' : '<b>' + esc(it.nome) + '</b>' + (extra ? '<small>' + extra + '</small>' : '')) + '</button>';
       }).join('') + '</div></div>';
     }).join('');
     corpo.innerHTML = ops +
@@ -480,12 +510,13 @@
     $('#fObs').addEventListener('input', function (e) { S.obs = e.target.value; });
     if ($('#fBairro')) $('#fBairro').addEventListener('input', function (e) { S.bairro = e.target.value; rodape2(); });
     if ($('#tiraRef')) $('#tiraRef').addEventListener('click', function () { S.ref = null; $('.ref', corpo).remove(); });
-    $$('.formas', corpo).forEach(function (g) {
+    $$('.formas, .opc', corpo).forEach(function (g) {
       g.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var igual = S.op[g.dataset.op] === b.dataset.v;
         S.op[g.dataset.op] = igual ? null : b.dataset.v;
         $$('button', g).forEach(function (x) { var on = !igual && x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+        desenharSel(); rodape2();
       });
     });
     $$('.seg', corpo).forEach(function (g) {
@@ -523,7 +554,8 @@
     return '<svg viewBox="0 0 40 64" aria-hidden="true"><path class="f-unha" d="' + FORMAS[f] + '"/><path class="f-lua" d="M12 53Q20 47 28 53"/></svg>';
   }
   function rodape2() {
-    var falta = !S.nome.trim() ? 'Escreva seu nome' : S.local === 'casa' && !S.bairro.trim() ? 'Diga o bairro' : '';
+    var fo = faltaOp()[0];
+    var falta = fo ? 'Escolha: ' + (fo.rotulo || fo.titulo.replace(/\?$/, '')).toLowerCase() : !S.nome.trim() ? 'Escreva seu nome' : S.local === 'casa' && !S.bairro.trim() ? 'Diga o bairro' : '';
     pe.innerHTML = '<button type="button" class="btn btn-cheio largo" id="seguir"' + (falta ? ' disabled' : '') + '>' + (falta || 'Ver o resumo') + '</button>';
     $('#seguir').addEventListener('click', function () { if (!falta) irPara(3); });
   }
@@ -548,8 +580,12 @@
       var n = qtd(s.id);
       return '<li><span>' + esc(s.nome) + (s.unidade ? ' × ' + n : '') + '</span><span>' + (s.consultar ? 'a combinar' : reais(s.preco * n)) + '</span></li>';
     }).join('') +
+      opcoesAtivas().map(function (o) {
+        var it = itemOp(o, S.op[o.id]); if (!it || !(it.preco || it.consultar)) return '';
+        return '<li><span>' + esc((o.rotulo || '') + (o.rotulo ? ': ' : '') + it.nome) + '</span><span>' + (it.consultar ? 'a combinar' : reais(it.preco)) + '</span></li>';
+      }).join('') +
       (taxa() ? '<li><span>Deslocamento até você</span><span>' + reais(taxa()) + '</span></li>' : '') +
-      '<li class="tot"><span>Total' + (temConsulta() ? ' <small>+ mix a combinar</small>' : '') + '</span><span>' + reais(total()) + '</span></li>';
+      '<li class="tot"><span>Total' + (temConsulta() ? ' <small>+ o que for a combinar</small>' : '') + '</span><span>' + reais(total()) + '</span></li>';
     var semChave = sn && !(P.chave && P.chave.trim()) && !A.ficticio;
     var notaSinal = P.nota ? esc(P.nota) : P.percentual + '% do total, descontado no dia.';
     var pix = !sn ? '' : semChave ?
@@ -593,13 +629,17 @@
     else L.push('Oi, ' + PN + '! Quero marcar um horário pela sua página.');
     L.push('');
     L.push('*Serviço:* ' + nomesServ(lista, b.qtd) + ' (' + durTxt(b.dur) + ')');
-    opcoesAtivasDe(b).forEach(function (o) { if (b.op && b.op[o.id]) L.push('*' + o.titulo.replace(/^Qual\s+/i, '').replace(/\?$/, '').replace(/^./, function (c) { return c.toUpperCase(); }) + ':* ' + b.op[o.id]); });
+    opcoesAtivasDe(b).forEach(function (o) {
+      if (!b.op || !b.op[o.id]) return;
+      var it = itemOp(o, b.op[o.id]), rot = o.rotulo || o.titulo.replace(/^Qual\s+/i, '').replace(/\?$/, '').replace(/^./, function (c) { return c.toUpperCase(); });
+      L.push('*' + rot + ':* ' + b.op[o.id] + (it && it.preco ? ' (+ ' + reais(it.preco) + ')' : it && it.consultar ? ' (valor a combinar)' : ''));
+    });
     L.push('*Dia:* ' + diaFixo(b.dia) + ' às ' + horaTxt(b.hora));
     if (A.domicilio && A.domicilio.ativo) L.push('*Onde:* ' + (b.local === 'casa' ? 'na minha casa, ' + b.bairro : 'no seu espaço'));
     L.push('*Nome:* ' + b.nome + (S.primeira === true ? ' (primeira vez)' : S.primeira === false ? ' (já sou cliente)' : ''));
     if (S.obs.trim()) L.push('*Obs.:* ' + S.obs.trim());
     if (S.ref != null && TR[S.ref]) L.push('*Referência:* foto ' + (S.ref + 1) + ' da sua página (' + TR[S.ref].tag + ')');
-    L.push('*Total:* ' + reais(b.total) + (temConsulta(lista) ? ' + mix de decorações a combinar' : ''));
+    L.push('*Total:* ' + reais(b.total) + (temConsulta(b) ? ' + o que for a combinar' : ''));
     if (b.sinal) L.push('', S.remarcar ? 'O sinal que já paguei fica para esta nova data.' : 'Vou pagar o sinal de ' + reais(b.sinal, true) + ' no Pix' + (A.sinal.chave && A.sinal.chave.trim() ? '' : ' assim que você me passar a chave') + ' e mando o comprovante aqui.');
     if (A.aceite && !S.remarcar) L.push('', 'Li e concordo com a política de agendamento.');
     L.push('', 'Pode confirmar?');

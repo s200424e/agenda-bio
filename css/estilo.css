@@ -515,3 +515,11 @@ h1, h2, h3, p { margin: 0; }
 .aceite-ver .politica li::before { left: 12px; top: 11px; }
 .zapbtn:disabled { opacity: .45; cursor: not-allowed; }
 .barra .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- escolhas em texto com preço (decoração, tempo da manutenção) ---------- */
+.opc { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.opc button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--linha); background: var(--papel); color: var(--tinta); font: inherit; cursor: pointer; transition: border-color .2s, background .2s; }
+.opc button b { font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+.opc button small { font-size: 12.5px; color: var(--tinta-2); font-weight: 600; }
+.opc button.on { border-color: var(--cor); background: var(--tom); }
+.opc button.on small { color: var(--cor-e); }

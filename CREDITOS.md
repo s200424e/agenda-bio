@@ -28,13 +28,17 @@ Fotos em `img/ruthi/`: capa e 12 trabalhos (primeira foto de cada post), capas d
 - protocolo (2h a 2h30, 15 min de tolerância, sem esmalte, sem acompanhantes, cutilagem russa) em "Antes de vir";
 - política de agendamento em seção própria e com aceite obrigatório antes de enviar ("Li o protocolo e a política").
 
+**Em 2026-12-04** ela pediu o cardápio mais simples e passou os horários:
+- 4 serviços principais: aplicação natural (R$ 120), aplicação com decoração (R$ 120 + a decoração), manutenção tradicional (R$ 90; de 31 a 40 dias ou de outra profissional, R$ 100) e manutenção com decoração. Mais banho de gel, blindagem e remoção.
+- A decoração e o tempo desde a última manutenção são escolhas no passo 2, com o preço somando sozinho.
+- Saíram da lista: reposição de unha e troca de formato (ela cobra na hora).
+- Horários: terça a sexta das 8h às 18h30, sábado das 9h às 16h. Domingo e segunda de folga.
+- Com os horários reais, a página saiu do modo demonstração (`demo: false`): não há mais agenda simulada e o pedido vai direto para o WhatsApp dela.
+
 **Falta pedir para ela:**
-- dias e horários de atendimento (os do dados.js são estimativa: seg a sex 9h-12h e 13h-19h, sáb 9h-15h);
 - a chave Pix do sinal (sem ela, a página avisa que a Ruthi manda a chave na confirmação);
 - quanto tempo levam o banho de gel, a blindagem e a remoção (estimados em 1h30, 1h30 e 40 min);
+- se quer bloquear horários já marcados por uma planilha do Google (campo `planilha`); sem isso, todo horário dentro do expediente aparece livre e ela confirma pelo WhatsApp;
 - fotos de antes e depois (o bloco já está pronto: campo `antesDepois`);
 - uma foto dela em boa resolução (a do perfil tem só 150 px);
-- os vídeos, se quiser que toquem na própria página;
 - 2 ou 3 depoimentos de clientes (destaque "Vocês").
-
-Quando os horários chegarem: trocar `demo: true` por `demo: false` e tirar o `aviso` do perfil.
